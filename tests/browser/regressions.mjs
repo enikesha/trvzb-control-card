@@ -268,7 +268,8 @@ import { chromium } from "playwright";
     }
 
     await card.locator("#schedule-section>summary").click();
-    for (const language of ["en", "ru"]) {
+    const scheduleTitle = { en: "Schedule", ru: "Расписание", de: "Zeitplan" };
+    for (const language of ["en", "ru", "de"]) {
       for (const width of [320, 430, 1280]) {
         await page.setViewportSize({ width, height: 1100 });
         await page.evaluate((language) => {
@@ -292,6 +293,7 @@ import { chromium } from "playwright";
               (s) => el(s).scrollWidth > el(s).clientWidth + 1,
             ),
             height: el(".control-panel").getBoundingClientRect().height,
+            title: el('[data-i18n="schedule"]').textContent,
             // A select clips its text without overflowing, so compare its
             // width with the width its longest option needs.
             cutSelects: [
@@ -315,6 +317,7 @@ import { chromium } from "playwright";
             layout.modeBelowTarget &&
             !layout.clipped &&
             layout.cutSelects.length === 0 &&
+            layout.title === scheduleTitle[language] &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
         );
@@ -631,7 +634,7 @@ import { chromium } from "playwright";
 
     assert(errors.length === 0, errors.join("\n"));
     console.log(
-      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout with uncut temperature menus; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; Zigbee2MQTT property-named entities and temperature sources; unnamed temperatures shown once; zero real device writes and JS errors.",
+      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; English/Russian/German 320/430/1280 layout with uncut temperature menus; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; Zigbee2MQTT property-named entities and temperature sources; unnamed temperatures shown once; zero real device writes and JS errors.",
     );
   } finally {
     await browser.close();

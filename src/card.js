@@ -3,6 +3,7 @@ import CARD_MARKUP from "./card.html";
 import CARD_STYLES from "./card.css";
 import en from "./locales/en.json";
 import ru from "./locales/ru.json";
+import de from "./locales/de.json";
 import packageInfo from "../package.json";
 
 import { escapeHTML, clone } from "./ui/dom.js";
@@ -37,7 +38,7 @@ import {
   scheduleNow,
 } from "./schedule.js";
 
-const catalogs = { en, ru };
+const catalogs = { en, ru, de };
 const CARD_VERSION = packageInfo.version;
 
 export class TRVZBControlCard extends HTMLElement {
