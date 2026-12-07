@@ -84,7 +84,7 @@
   "until_then": "Bis {time} · danach {temperature}",
   "scheduled_preset": "Laut Zeitplan · {name}",
   "frost_value": "Frostschutz · {temperature}",
-  "next_period": "Um {time} · {name}",
+  "next_period": "Ab {time} · {name}",
   "next_temperature": "Nächste Temperatur – {temperature}",
   "constant_temperature": "Immer {temperature}",
   "minimum_temperature": "Mindesttemperatur {temperature}",

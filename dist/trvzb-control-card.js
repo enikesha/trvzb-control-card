@@ -1247,7 +1247,7 @@ ha-card {
     until_then: "Bis {time} \xB7 danach {temperature}",
     scheduled_preset: "Laut Zeitplan \xB7 {name}",
     frost_value: "Frostschutz \xB7 {temperature}",
-    next_period: "Um {time} \xB7 {name}",
+    next_period: "Ab {time} \xB7 {name}",
     next_temperature: "N\xE4chste Temperatur \u2013 {temperature}",
     constant_temperature: "Immer {temperature}",
     minimum_temperature: "Mindesttemperatur {temperature}",
