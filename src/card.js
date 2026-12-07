@@ -3,6 +3,7 @@ import CARD_MARKUP from "./card.html";
 import CARD_STYLES from "./card.css";
 import en from "./locales/en.json";
 import ru from "./locales/ru.json";
+import de from "./locales/de.json";
 import packageInfo from "../package.json";
 
 import { escapeHTML, clone } from "./ui/dom.js";
@@ -22,6 +23,8 @@ import {
   renderCopyDialog,
 } from "./ui/renderers.js";
 import { createLocalizer, resolveLanguage } from "./localize.js";
+import { entityCandidates, resolveEntityIds } from "./entities.js";
+import { selectableSources, sourceKind } from "./temperature-source.js";
 import {
   WEEKDAYS,
   PRESET_COLORS,
@@ -35,7 +38,7 @@ import {
   scheduleNow,
 } from "./schedule.js";
 
-const catalogs = { en, ru };
+const catalogs = { en, ru, de };
 const CARD_VERSION = packageInfo.version;
 
 export class TRVZBControlCard extends HTMLElement {
@@ -71,22 +74,8 @@ export class TRVZBControlCard extends HTMLElement {
       this._selectedEntity = config.entity;
     }
     this._config = clone(config);
-    this._ids = {
-      climate: config.entity,
-      timerTarget:
-        config.timer_target_entity ||
-        `number.${base}_timer_mode_target_temperature`,
-      timerDuration:
-        config.timer_duration_entity ||
-        `number.${base}_temporary_mode_duration`,
-      timerMode: config.timer_mode_entity || `select.${base}_temporary_mode`,
-      battery: config.battery_entity || `sensor.${base}_battery`,
-      source: config.source_entity || `select.${base}_temperature_sensor`,
-      lock: config.lock_entity || `switch.${base}_child_lock`,
-      window: config.window_entity || `switch.${base}_open_window`,
-      frost:
-        config.frost_entity || `number.${base}_frost_protection_temperature`,
-    };
+    this._entityCandidates = entityCandidates(config);
+    this._ids = resolveEntityIds(this._entityCandidates, this._hass?.states);
     this._scheduleIds =
       config.schedule_entities ||
       WEEKDAYS.map((day) => `text.${base}_weekly_schedule_${day}`);
@@ -113,6 +102,8 @@ export class TRVZBControlCard extends HTMLElement {
   }
   set hass(value) {
     this._hass = value;
+    if (this._entityCandidates)
+      this._ids = resolveEntityIds(this._entityCandidates, value?.states);
     if (this._root) this._refresh();
   }
   getCardSize() {
@@ -142,6 +133,12 @@ export class TRVZBControlCard extends HTMLElement {
     return preset?.nameKey
       ? this._t(preset.nameKey)
       : preset?.name || this._fmt(preset?.temp);
+  }
+  /** "Name · 20 °C", or "20 °C" alone when the temperature has no name. */
+  _label(preset) {
+    return preset?.nameKey || preset?.name
+      ? `${this._name(preset)} · ${this._fmt(preset.temp)}`
+      : this._fmt(preset?.temp);
   }
   _dayName(index, short = false) {
     return this._t(`${short ? "day_short_" : "day_"}${index}`);
@@ -355,10 +352,10 @@ export class TRVZBControlCard extends HTMLElement {
         ? override
           ? this._$("#target-context").textContent
           : next
-            ? `${this._t("next_period", {
+            ? this._t("next_period", {
                 time: nextTime,
-                name: this._name(preset(next.temp)),
-              })} · ${this._fmt(next.temp)}`
+                name: this._label(preset(next.temp)),
+              })
             : this._t("constant_week")
         : mode === "heat"
           ? this._t("schedule_paused")
@@ -405,11 +402,14 @@ export class TRVZBControlCard extends HTMLElement {
     }
     const source = this._entity("source");
     const select = this._$("#temperature-source");
-    const options = source?.attributes.options || [];
+    const options = selectableSources(
+      source?.attributes.options || [],
+      source?.state,
+    );
     select.innerHTML = options
       .map(
-        (value) =>
-          `<option value="${escapeHTML(value)}">${escapeHTML(value === "internal" ? this._t("source_internal") : value === "external" ? this._t("source_external") : value)}</option>`,
+        ({ value, kind, disabled }) =>
+          `<option value="${escapeHTML(value)}"${disabled ? " disabled" : ""}>${escapeHTML(kind ? this._t(`source_${kind}`) : value)}</option>`,
       )
       .join("");
     select.value = source?.state;
@@ -425,13 +425,13 @@ export class TRVZBControlCard extends HTMLElement {
     input.disabled =
       this._busy || !this._available(frost) || this._hass.connected === false;
     this._$("#settings-summary").textContent =
-      `${source?.state === "internal" ? this._t("internal_sensor") : this._t("external_sensor")}${this._entity("lock")?.state === "on" ? " · " + this._t("dial_locked") : ""}`;
+      `${this._t(`${sourceKind(source?.state) || "external"}_sensor`)}${this._entity("lock")?.state === "on" ? " · " + this._t("dial_locked") : ""}`;
   }
   _options(id) {
     return this._week.presets
       .map(
         (p) =>
-          `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._name(p))} · ${this._fmt(p.temp)}</option>`,
+          `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._label(p))}</option>`,
       )
       .join("");
   }
@@ -463,6 +463,10 @@ export class TRVZBControlCard extends HTMLElement {
     });
     this._$("#base-temperature").innerHTML = this._options(day.base);
     this._$("#timeline").style.background = preset(day.base).color;
+    this._$("#base-dot").style.setProperty(
+      "--preset-color",
+      preset(day.base).color,
+    );
     this._$("#timeline").innerHTML = renderTimeline(
       day,
       week.presets,

@@ -60,7 +60,7 @@ Use **− / +** to adjust the target temperature. Click the radiator's title to 
 
 Temporary adjustments in Auto require a scheduled temperature change within the next 24 hours. The valve's timer has one-minute precision and continues running after you close the app.
 
-The interface supports English and Russian and uses your Home Assistant theme. Time is shown in 24-hour format unless you explicitly select a 12-hour format in your Home Assistant profile.
+The interface supports English, Russian, and German and uses your Home Assistant theme. Time is shown in 24-hour format unless you explicitly select a 12-hour format in your Home Assistant profile.
 
 ### Schedule
 
