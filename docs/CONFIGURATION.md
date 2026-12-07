@@ -17,6 +17,8 @@ The card derives related entity IDs from the climate entity's name. With `entity
 | `timer_duration_entity` | `number.example_radiator_temporary_mode_duration` |
 | `timer_mode_entity` | `select.example_radiator_temporary_mode` |
 
+Entities created from Zigbee2MQTT's property names are found as well: `select.example_radiator_temperature_sensor_select`, `number.example_radiator_timer_mode_target_temp` and `select.example_radiator_temporary_mode_select`. An option you set is used as given.
+
 For example, if the battery entity has a different name, add:
 
 ```yaml
