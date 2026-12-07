@@ -844,6 +844,7 @@ ha-card {
 #heating-eve-preview .base-preset {
   position: relative;
   display: flex;
+  flex: 1 0 auto;
   min-width: 0;
   max-width: 100%;
 }
@@ -863,12 +864,17 @@ ha-card {
   flex: 1 1 auto;
   width: auto;
 }
+/* Leave the time slots' 32px delete column and 2px gap free, so both
+   temperature menus end at the same right edge. */
 #heating-eve-preview .base-temperature {
   flex-wrap: wrap;
+  padding-right: 34px;
 }
 #heating-eve-preview .base-temperature select {
+  flex: 1 1 auto;
   max-width: 100%;
-  padding-left: 24px;
+  padding: 8px 16px 8px 24px;
+  font-size: 14px;
 }
 #heating-eve-preview .period .icon-button {
   width: 32px;
