@@ -326,6 +326,19 @@ import { chromium } from "playwright";
                 colour:
                   getComputedStyle(el("#base-dot")).backgroundColor ===
                   getComputedStyle(el("#timeline")).backgroundColor,
+                // Both temperature menus end at the same right edge.
+                rightAligned: [
+                  ...c.shadowRoot.querySelectorAll(
+                    '.period [data-field="preset"]',
+                  ),
+                ]
+                  .filter((menu) => menu.offsetParent)
+                  .every(
+                    (menu) =>
+                      Math.abs(
+                        menu.getBoundingClientRect().right - select.right,
+                      ) <= 1,
+                  ),
                 textColour:
                   getComputedStyle(el("#base-temperature")).color ===
                   getComputedStyle(el('.period [data-field="preset"]')).color,
@@ -356,6 +369,7 @@ import { chromium } from "playwright";
             layout.baseDot.inside &&
             layout.baseDot.colour &&
             layout.baseDot.textColour &&
+            layout.baseDot.rightAligned &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
         );
