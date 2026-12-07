@@ -541,6 +541,53 @@ import { chromium } from "playwright";
       "Auto adjustment must use the property-named timer entities: " +
         JSON.stringify(timerWrites),
     );
+    const sourceView = (state) =>
+      page.evaluate((state) => {
+        const hass = window.bedroomHass;
+        hass.states["select.bedroom_radiator_temperature_sensor_select"].state =
+          state;
+        window.bedroom.hass = { ...hass };
+        const root = window.bedroom.shadowRoot;
+        return {
+          summary: root.querySelector("#settings-summary").textContent,
+          options: [...root.querySelectorAll("#temperature-source option")].map(
+            (o) => `${o.textContent}${o.disabled ? " (disabled)" : ""}`,
+          ),
+          selected: root.querySelector("#temperature-source").value,
+        };
+      }, state);
+    for (const [state, expected] of [
+      [
+        "remote_temperature",
+        {
+          summary: "External sensor",
+          options: ["Built-in", "External"],
+          selected: "remote_temperature",
+        },
+      ],
+      [
+        "local_temperature",
+        {
+          summary: "Built-in sensor",
+          options: ["Built-in", "External"],
+          selected: "local_temperature",
+        },
+      ],
+      [
+        "remote_source_offline",
+        {
+          summary: "External sensor offline",
+          options: ["Built-in", "External", "External, offline (disabled)"],
+          selected: "remote_source_offline",
+        },
+      ],
+    ]) {
+      const view = await sourceView(state);
+      assert(
+        JSON.stringify(view) === JSON.stringify(expected),
+        `Temperature source ${state}: ${JSON.stringify(view)}`,
+      );
+    }
 
     assert(errors.length === 0, errors.join("\n"));
     console.log(
