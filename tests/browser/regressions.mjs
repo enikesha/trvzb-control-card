@@ -292,6 +292,21 @@ import { chromium } from "playwright";
               (s) => el(s).scrollWidth > el(s).clientWidth + 1,
             ),
             height: el(".control-panel").getBoundingClientRect().height,
+            // A select clips its text without overflowing, so compare its
+            // width with the width its longest option needs.
+            cutSelects: [
+              ...c.shadowRoot.querySelectorAll("#schedule-section select"),
+            ]
+              .filter((select) => select.offsetParent)
+              .filter((select) => {
+                const width = select.getBoundingClientRect().width;
+                select.style.cssText =
+                  "width: max-content; max-width: none; flex: none";
+                const needed = select.getBoundingClientRect().width;
+                select.style.cssText = "";
+                return width + 1 < needed;
+              })
+              .map((select) => select.getAttribute("aria-label")),
           };
         });
         assert(
@@ -299,6 +314,7 @@ import { chromium } from "playwright";
             layout.statusBelowRoom &&
             layout.modeBelowTarget &&
             !layout.clipped &&
+            layout.cutSelects.length === 0 &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
         );
@@ -615,7 +631,7 @@ import { chromium } from "playwright";
 
     assert(errors.length === 0, errors.join("\n"));
     console.log(
-      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; zero real device writes and JS errors.",
+      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout with uncut temperature menus; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; Zigbee2MQTT property-named entities and temperature sources; unnamed temperatures shown once; zero real device writes and JS errors.",
     );
   } finally {
     await browser.close();
