@@ -462,6 +462,10 @@ export class TRVZBControlCard extends HTMLElement {
     });
     this._$("#base-temperature").innerHTML = this._options(day.base);
     this._$("#timeline").style.background = preset(day.base).color;
+    this._$("#base-dot").style.setProperty(
+      "--preset-color",
+      preset(day.base).color,
+    );
     this._$("#timeline").innerHTML = renderTimeline(
       day,
       week.presets,

@@ -444,7 +444,7 @@ ha-card {
   gap: 10px;
   margin-bottom: 14px;
 }
-#heating-eve-preview .base-temperature > span {
+#heating-eve-preview .base-temperature > span:first-child {
   color: var(--ha-secondary);
   font-size: 13px;
 }
@@ -767,12 +767,30 @@ ha-card {
   font-size: 14px;
 }
 #heating-eve-preview .period-preset {
-  gap: 5px;
+  position: relative;
   flex: 10 1 auto;
   width: auto;
 }
+/* The colour dot sits inside the menu, so a menu below the times lines up
+   with them, and both temperature menus look the same. */
+#heating-eve-preview .base-preset {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+#heating-eve-preview .period-preset .temperature-dot,
+#heating-eve-preview .base-preset .temperature-dot {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 #heating-eve-preview .period-preset select {
-  padding: 8px 16px 8px 5px;
+  padding: 8px 16px 8px 24px;
   font-size: 14px;
   flex: 1 1 auto;
   width: auto;
@@ -782,6 +800,7 @@ ha-card {
 }
 #heating-eve-preview .base-temperature select {
   max-width: 100%;
+  padding-left: 24px;
 }
 #heating-eve-preview .period .icon-button {
   width: 32px;

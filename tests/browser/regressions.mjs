@@ -294,6 +294,43 @@ import { chromium } from "playwright";
             height: el(".control-panel").getBoundingClientRect().height,
             // A select clips its text without overflowing, so compare its
             // width with the width its longest option needs.
+            // The colour dot sits inside its menu, and a menu that wraps
+            // below the times starts where the times start.
+            misplacedDots: [...c.shadowRoot.querySelectorAll(".period")]
+              .filter((row) => row.offsetParent)
+              .filter((row) => {
+                const box = (s) => row.querySelector(s).getBoundingClientRect();
+                const dot = box(".temperature-dot");
+                const select = box('[data-field="preset"]');
+                const times = box(".period-times");
+                const inside =
+                  dot.left >= select.left &&
+                  dot.right <= select.right &&
+                  dot.top >= select.top &&
+                  dot.bottom <= select.bottom;
+                const wrapped = select.top >= times.bottom;
+                return (
+                  !inside || (wrapped && Math.abs(select.left - times.left) > 1)
+                );
+              })
+              .map((row) => row.dataset.period),
+            baseDot: (() => {
+              const dot = el("#base-dot").getBoundingClientRect();
+              const select = el("#base-temperature").getBoundingClientRect();
+              return {
+                inside:
+                  dot.left >= select.left &&
+                  dot.right <= select.right &&
+                  dot.top >= select.top &&
+                  dot.bottom <= select.bottom,
+                colour:
+                  getComputedStyle(el("#base-dot")).backgroundColor ===
+                  getComputedStyle(el("#timeline")).backgroundColor,
+                textColour:
+                  getComputedStyle(el("#base-temperature")).color ===
+                  getComputedStyle(el('.period [data-field="preset"]')).color,
+              };
+            })(),
             cutSelects: [
               ...c.shadowRoot.querySelectorAll("#schedule-section select"),
             ]
@@ -315,6 +352,10 @@ import { chromium } from "playwright";
             layout.modeBelowTarget &&
             !layout.clipped &&
             layout.cutSelects.length === 0 &&
+            layout.misplacedDots.length === 0 &&
+            layout.baseDot.inside &&
+            layout.baseDot.colour &&
+            layout.baseDot.textColour &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
         );
@@ -627,6 +668,25 @@ import { chromium } from "playwright";
         unnamed.options.every((text) => /^\d+(\.\d)? °C$/.test(text)),
       "Unnamed temperatures must not repeat their value: " +
         JSON.stringify(unnamed),
+    );
+    const baseDot = await page.evaluate(() => {
+      const root = window.bedroom.shadowRoot;
+      const colour = (s) =>
+        getComputedStyle(root.querySelector(s)).backgroundColor;
+      const before = colour("#base-dot");
+      const select = root.querySelector("#base-temperature");
+      select.value = [...select.options].find((o) => !o.selected).value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return {
+        before,
+        after: colour("#base-dot"),
+        timeline: colour("#timeline"),
+      };
+    });
+    assert(
+      baseDot.after !== baseDot.before && baseDot.after === baseDot.timeline,
+      "The base temperature dot must follow the chosen temperature: " +
+        JSON.stringify(baseDot),
     );
 
     assert(errors.length === 0, errors.join("\n"));
