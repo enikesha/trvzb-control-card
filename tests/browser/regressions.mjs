@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { radiatorStates } from "./fixtures.js";
+import { radiatorStates, propertyNamedStates } from "./fixtures.js";
 import { chromium } from "playwright";
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -476,6 +476,70 @@ import { chromium } from "playwright";
         "Simulated disconnect",
       ),
       "Device failure must be visible",
+    );
+
+    // A second valve whose entity IDs come from Zigbee2MQTT's property names.
+    await page.evaluate((states) => {
+      window.deviceWrites = [];
+      const card = document.createElement("trvzb-control-card");
+      card.setConfig({
+        type: "custom:trvzb-control-card",
+        entity: "climate.bedroom_radiator",
+        card_id: "bedroom",
+        dashboard: "dashboard-temperature",
+      });
+      const hass = {
+        states,
+        connected: true,
+        locale: { language: "en", time_format: "24" },
+        user: { is_admin: true },
+        config: { time_zone: "Europe/Prague" },
+      };
+      hass.callService = async (domain, service, data) => {
+        window.deviceWrites.push([domain, service, data]);
+        const entity = hass.states[data.entity_id];
+        if (!entity) throw Error("Unknown entity " + data.entity_id);
+        if (domain === "number") entity.state = String(data.value);
+        else if (domain === "select") {
+          entity.state = data.option;
+          if (data.option === "timer")
+            hass.states["climate.bedroom_radiator"].attributes.temperature =
+              Number(
+                hass.states["number.bedroom_radiator_timer_mode_target_temp"]
+                  .state,
+              );
+        }
+        card.hass = { ...hass };
+      };
+      hass.callWS = async () => {
+        throw Error("Unexpected request");
+      };
+      hass.states["climate.bedroom_radiator"].state = "auto";
+      document.body.append(card);
+      card._clock = () => ({ day: 0, minute: 12 * 60, second: 30 });
+      card.hass = hass;
+      window.bedroom = card;
+      window.bedroomHass = hass;
+    }, propertyNamedStates());
+    const bedroom = page.locator("trvzb-control-card").nth(1);
+    await bedroom.locator("#target-up").click();
+    await page.waitForFunction(
+      () => window.bedroom._targetQueue.pending === null,
+    );
+    const timerWrites = await page.evaluate(() =>
+      window.deviceWrites.map(
+        ([domain, service, data]) => `${domain}.${service} ${data.entity_id}`,
+      ),
+    );
+    assert(
+      JSON.stringify(timerWrites) ===
+        JSON.stringify([
+          "number.set_value number.bedroom_radiator_timer_mode_target_temp",
+          "number.set_value number.bedroom_radiator_temporary_mode_duration",
+          "select.select_option select.bedroom_radiator_temporary_mode_select",
+        ]),
+      "Auto adjustment must use the property-named timer entities: " +
+        JSON.stringify(timerWrites),
     );
 
     assert(errors.length === 0, errors.join("\n"));

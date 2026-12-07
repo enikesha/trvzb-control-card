@@ -1556,6 +1556,49 @@ ha-card {
     };
   }
 
+  // src/entities.js
+  function entityCandidates(config) {
+    const base = config.entity.slice("climate.".length);
+    const ids = (option, ...defaults) => option ? [option] : defaults;
+    return {
+      climate: [config.entity],
+      timerTarget: ids(
+        config.timer_target_entity,
+        `number.${base}_timer_mode_target_temperature`,
+        `number.${base}_timer_mode_target_temp`
+      ),
+      timerDuration: ids(
+        config.timer_duration_entity,
+        `number.${base}_temporary_mode_duration`
+      ),
+      timerMode: ids(
+        config.timer_mode_entity,
+        `select.${base}_temporary_mode`,
+        `select.${base}_temporary_mode_select`
+      ),
+      battery: ids(config.battery_entity, `sensor.${base}_battery`),
+      source: ids(
+        config.source_entity,
+        `select.${base}_temperature_sensor`,
+        `select.${base}_temperature_sensor_select`
+      ),
+      lock: ids(config.lock_entity, `switch.${base}_child_lock`),
+      window: ids(config.window_entity, `switch.${base}_open_window`),
+      frost: ids(
+        config.frost_entity,
+        `number.${base}_frost_protection_temperature`
+      )
+    };
+  }
+  function resolveEntityIds(candidates, states = {}) {
+    return Object.fromEntries(
+      Object.entries(candidates).map(([key, ids]) => [
+        key,
+        ids.find((id) => states[id]) ?? ids[0]
+      ])
+    );
+  }
+
   // src/card.js
   var catalogs = { en: en_default, ru: ru_default };
   var CARD_VERSION = package_default.version;
@@ -1589,17 +1632,8 @@ ha-card {
         this._selectedEntity = config.entity;
       }
       this._config = clone(config);
-      this._ids = {
-        climate: config.entity,
-        timerTarget: config.timer_target_entity || `number.${base}_timer_mode_target_temperature`,
-        timerDuration: config.timer_duration_entity || `number.${base}_temporary_mode_duration`,
-        timerMode: config.timer_mode_entity || `select.${base}_temporary_mode`,
-        battery: config.battery_entity || `sensor.${base}_battery`,
-        source: config.source_entity || `select.${base}_temperature_sensor`,
-        lock: config.lock_entity || `switch.${base}_child_lock`,
-        window: config.window_entity || `switch.${base}_open_window`,
-        frost: config.frost_entity || `number.${base}_frost_protection_temperature`
-      };
+      this._entityCandidates = entityCandidates(config);
+      this._ids = resolveEntityIds(this._entityCandidates, this._hass?.states);
       this._scheduleIds = config.schedule_entities || WEEKDAYS.map((day) => `text.${base}_weekly_schedule_${day}`);
       if (this._scheduleIds.length !== 7)
         throw new Error(
@@ -1624,6 +1658,8 @@ ha-card {
     }
     set hass(value) {
       this._hass = value;
+      if (this._entityCandidates)
+        this._ids = resolveEntityIds(this._entityCandidates, value?.states);
       if (this._root) this._refresh();
     }
     getCardSize() {

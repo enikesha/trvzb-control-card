@@ -22,6 +22,7 @@ import {
   renderCopyDialog,
 } from "./ui/renderers.js";
 import { createLocalizer, resolveLanguage } from "./localize.js";
+import { entityCandidates, resolveEntityIds } from "./entities.js";
 import {
   WEEKDAYS,
   PRESET_COLORS,
@@ -71,22 +72,8 @@ export class TRVZBControlCard extends HTMLElement {
       this._selectedEntity = config.entity;
     }
     this._config = clone(config);
-    this._ids = {
-      climate: config.entity,
-      timerTarget:
-        config.timer_target_entity ||
-        `number.${base}_timer_mode_target_temperature`,
-      timerDuration:
-        config.timer_duration_entity ||
-        `number.${base}_temporary_mode_duration`,
-      timerMode: config.timer_mode_entity || `select.${base}_temporary_mode`,
-      battery: config.battery_entity || `sensor.${base}_battery`,
-      source: config.source_entity || `select.${base}_temperature_sensor`,
-      lock: config.lock_entity || `switch.${base}_child_lock`,
-      window: config.window_entity || `switch.${base}_open_window`,
-      frost:
-        config.frost_entity || `number.${base}_frost_protection_temperature`,
-    };
+    this._entityCandidates = entityCandidates(config);
+    this._ids = resolveEntityIds(this._entityCandidates, this._hass?.states);
     this._scheduleIds =
       config.schedule_entities ||
       WEEKDAYS.map((day) => `text.${base}_weekly_schedule_${day}`);
@@ -113,6 +100,8 @@ export class TRVZBControlCard extends HTMLElement {
   }
   set hass(value) {
     this._hass = value;
+    if (this._entityCandidates)
+      this._ids = resolveEntityIds(this._entityCandidates, value?.states);
     if (this._root) this._refresh();
   }
   getCardSize() {
