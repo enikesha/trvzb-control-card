@@ -521,10 +521,23 @@ ha-card {
   border: 0;
   border-bottom: 1px solid var(--ha-secondary);
   border-radius: 5px 5px 0 0;
-  padding: 9px 24px 9px 10px;
+  padding: 9px 32px 9px 10px;
   min-height: 44px;
   max-width: 100%;
   font-size: 16px;
+}
+/* Chromium paints the native arrow 4px from the edge whatever the padding,
+   so draw a small triangle 12px in, in the secondary text colour. */
+#heating-eve-preview select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ha-secondary) 50%),
+    linear-gradient(135deg, var(--ha-secondary) 50%, transparent 50%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 #heating-eve-preview .base-temperature select {
   max-width: 54%;
@@ -595,7 +608,7 @@ ha-card {
 #heating-eve-preview .period .time-meridiem {
   width: 64px;
   min-width: 0;
-  padding: 8px 2px;
+  padding: 8px 28px 8px 8px;
   font-size: 13px;
   min-height: 44px;
 }
@@ -859,7 +872,7 @@ ha-card {
   pointer-events: none;
 }
 #heating-eve-preview .period-preset select {
-  padding: 8px 16px 8px 24px;
+  padding: 8px 32px 8px 24px;
   font-size: 14px;
   flex: 1 1 auto;
   width: auto;
@@ -873,7 +886,7 @@ ha-card {
 #heating-eve-preview .base-temperature select {
   flex: 1 1 auto;
   max-width: 100%;
-  padding: 8px 16px 8px 24px;
+  padding: 8px 32px 8px 24px;
   font-size: 14px;
 }
 #heating-eve-preview .period .icon-button {

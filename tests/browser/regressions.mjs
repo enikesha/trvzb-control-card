@@ -346,6 +346,19 @@ import { chromium } from "playwright";
                   getComputedStyle(el('.period [data-field="preset"]')).color,
               };
             })(),
+            // Chromium paints the native arrow 4px from the edge whatever the
+            // padding, so every menu draws its own arrow with room around it.
+            nativeArrows: [...c.shadowRoot.querySelectorAll("select")]
+              .filter((select) => select.offsetParent)
+              .filter((select) => {
+                const style = getComputedStyle(select);
+                return (
+                  style.appearance !== "none" ||
+                  !style.backgroundImage.includes("gradient") ||
+                  parseFloat(style.paddingRight) < 28
+                );
+              })
+              .map((select) => select.getAttribute("aria-label")),
             cutSelects: [
               ...c.shadowRoot.querySelectorAll("#schedule-section select"),
             ]
@@ -372,6 +385,7 @@ import { chromium } from "playwright";
             layout.baseDot.colour &&
             layout.baseDot.textColour &&
             layout.baseDot.rightAligned &&
+            layout.nativeArrows.length === 0 &&
             layout.title === scheduleTitle[language] &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
