@@ -589,6 +589,30 @@ import { chromium } from "playwright";
       );
     }
 
+    // Temperatures read from the valve have no names: show each value once.
+    const unnamed = await page.evaluate(() => {
+      const hass = window.bedroomHass;
+      hass.states["number.bedroom_radiator_temporary_mode_duration"].state =
+        "0";
+      hass.states["climate.bedroom_radiator"].attributes.temperature = 16;
+      window.bedroom.hass = { ...hass };
+      const root = window.bedroom.shadowRoot;
+      root.querySelector("#schedule-section").open = true;
+      return {
+        next: root.querySelector("#next-event-label").textContent,
+        options: [
+          ...root.querySelectorAll('.period [data-field="preset"] option'),
+        ].map((o) => o.textContent),
+      };
+    });
+    assert(
+      unnamed.next === "At 17:00 · 19 °C" &&
+        unnamed.options.length > 0 &&
+        unnamed.options.every((text) => /^\d+(\.\d)? °C$/.test(text)),
+      "Unnamed temperatures must not repeat their value: " +
+        JSON.stringify(unnamed),
+    );
+
     assert(errors.length === 0, errors.join("\n"));
     console.log(
       "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; zero real device writes and JS errors.",
