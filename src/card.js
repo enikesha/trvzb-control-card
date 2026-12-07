@@ -23,6 +23,7 @@ import {
 } from "./ui/renderers.js";
 import { createLocalizer, resolveLanguage } from "./localize.js";
 import { entityCandidates, resolveEntityIds } from "./entities.js";
+import { selectableSources, sourceKind } from "./temperature-source.js";
 import {
   WEEKDAYS,
   PRESET_COLORS,
@@ -394,11 +395,14 @@ export class TRVZBControlCard extends HTMLElement {
     }
     const source = this._entity("source");
     const select = this._$("#temperature-source");
-    const options = source?.attributes.options || [];
+    const options = selectableSources(
+      source?.attributes.options || [],
+      source?.state,
+    );
     select.innerHTML = options
       .map(
-        (value) =>
-          `<option value="${escapeHTML(value)}">${escapeHTML(value === "internal" ? this._t("source_internal") : value === "external" ? this._t("source_external") : value)}</option>`,
+        ({ value, kind, disabled }) =>
+          `<option value="${escapeHTML(value)}"${disabled ? " disabled" : ""}>${escapeHTML(kind ? this._t(`source_${kind}`) : value)}</option>`,
       )
       .join("");
     select.value = source?.state;
@@ -414,7 +418,7 @@ export class TRVZBControlCard extends HTMLElement {
     input.disabled =
       this._busy || !this._available(frost) || this._hass.connected === false;
     this._$("#settings-summary").textContent =
-      `${source?.state === "internal" ? this._t("internal_sensor") : this._t("external_sensor")}${this._entity("lock")?.state === "on" ? " · " + this._t("dial_locked") : ""}`;
+      `${this._t(`${sourceKind(source?.state) || "external"}_sensor`)}${this._entity("lock")?.state === "on" ? " · " + this._t("dial_locked") : ""}`;
   }
   _options(id) {
     return this._week.presets

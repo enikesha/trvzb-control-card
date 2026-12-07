@@ -891,6 +891,7 @@ ha-card {
     temperature_source: "Temperature sensor",
     source_external: "External",
     source_internal: "Built-in",
+    source_external_offline: "External, offline",
     frost_protection: "Frost protection",
     frost_temperature: "Frost protection temperature",
     demo_time: "Preview \xB7 Wednesday, 20:30",
@@ -908,6 +909,7 @@ ha-card {
     resume_auto: "Switch to Auto to resume the schedule",
     external_sensor: "External sensor",
     internal_sensor: "Built-in sensor",
+    external_offline_sensor: "External sensor offline",
     dial_locked: "dial locked",
     invalid_period: "The start must be earlier than the end.",
     overlap: "Time slots overlap. Choose a different time.",
@@ -1033,6 +1035,7 @@ ha-card {
     temperature_source: "\u0414\u0430\u0442\u0447\u0438\u043A \u0442\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u044B",
     source_external: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439",
     source_internal: "\u0412 \u0433\u043E\u043B\u043E\u0432\u043A\u0435",
+    source_external_offline: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439, \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
     frost_protection: "\u0417\u0430\u0449\u0438\u0442\u0430 \u043E\u0442 \u0437\u0430\u043C\u0435\u0440\u0437\u0430\u043D\u0438\u044F",
     frost_temperature: "\u0422\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u0430\u0449\u0438\u0442\u044B \u043E\u0442 \u0437\u0430\u043C\u0435\u0440\u0437\u0430\u043D\u0438\u044F",
     demo_time: "\u041F\u0440\u0438\u043C\u0435\u0440 \xB7 \u0441\u0440\u0435\u0434\u0430, 20:30",
@@ -1050,6 +1053,7 @@ ha-card {
     resume_auto: "\u0412\u0435\u0440\u043D\u0451\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0432 \u0410\u0432\u0442\u043E",
     external_sensor: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0434\u0430\u0442\u0447\u0438\u043A",
     internal_sensor: "\u0414\u0430\u0442\u0447\u0438\u043A \u0432 \u0433\u043E\u043B\u043E\u0432\u043A\u0435",
+    external_offline_sensor: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0434\u0430\u0442\u0447\u0438\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
     dial_locked: "\u043A\u0440\u0443\u0442\u0438\u043B\u043A\u0430 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u0430",
     invalid_period: "\u041D\u0430\u0447\u0430\u043B\u043E \u0438\u043D\u0442\u0435\u0440\u0432\u0430\u043B\u0430 \u0434\u043E\u043B\u0436\u043D\u043E \u0431\u044B\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435 \u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F.",
     overlap: "\u0418\u043D\u0442\u0435\u0440\u0432\u0430\u043B\u044B \u043F\u0435\u0440\u0435\u0441\u0435\u043A\u0430\u044E\u0442\u0441\u044F. \u0412\u044B\u0431\u0435\u0440\u0438 \u0434\u0440\u0443\u0433\u043E\u0435 \u0432\u0440\u0435\u043C\u044F.",
@@ -1599,6 +1603,25 @@ ha-card {
     );
   }
 
+  // src/temperature-source.js
+  var KINDS = {
+    internal: "internal",
+    local_temperature: "internal",
+    external: "external",
+    remote_temperature: "external",
+    remote_source_offline: "external_offline"
+  };
+  function sourceKind(value) {
+    return Object.hasOwn(KINDS, value) ? KINDS[value] : void 0;
+  }
+  function selectableSources(options, current) {
+    return options.map((value) => ({
+      value,
+      kind: sourceKind(value),
+      disabled: sourceKind(value) === "external_offline"
+    })).filter((option) => !option.disabled || option.value === current);
+  }
+
   // src/card.js
   var catalogs = { en: en_default, ru: ru_default };
   var CARD_VERSION = package_default.version;
@@ -1859,9 +1882,12 @@ ha-card {
       }
       const source = this._entity("source");
       const select = this._$("#temperature-source");
-      const options = source?.attributes.options || [];
+      const options = selectableSources(
+        source?.attributes.options || [],
+        source?.state
+      );
       select.innerHTML = options.map(
-        (value) => `<option value="${escapeHTML(value)}">${escapeHTML(value === "internal" ? this._t("source_internal") : value === "external" ? this._t("source_external") : value)}</option>`
+        ({ value, kind, disabled }) => `<option value="${escapeHTML(value)}"${disabled ? " disabled" : ""}>${escapeHTML(kind ? this._t(`source_${kind}`) : value)}</option>`
       ).join("");
       select.value = source?.state;
       select.disabled = this._busy || !this._available(source) || this._hass.connected === false;
@@ -1873,7 +1899,7 @@ ha-card {
       input.max = frost?.attributes.max ?? 35;
       input.step = frost?.attributes.step ?? 0.5;
       input.disabled = this._busy || !this._available(frost) || this._hass.connected === false;
-      this._$("#settings-summary").textContent = `${source?.state === "internal" ? this._t("internal_sensor") : this._t("external_sensor")}${this._entity("lock")?.state === "on" ? " \xB7 " + this._t("dial_locked") : ""}`;
+      this._$("#settings-summary").textContent = `${this._t(`${sourceKind(source?.state) || "external"}_sensor`)}${this._entity("lock")?.state === "on" ? " \xB7 " + this._t("dial_locked") : ""}`;
     }
     _options(id) {
       return this._week.presets.map(
