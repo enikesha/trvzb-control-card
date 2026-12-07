@@ -743,19 +743,23 @@ ha-card {
   }
 }
 
-/* Keep an interval's time, preset and remove action on one aligned row. */
+/* Keep an interval's time, preset and remove action on one aligned row.
+   When the longest temperature name does not fit beside the times, the
+   temperature moves below them instead of being cut off. */
 #heating-eve-preview .period {
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
 }
 #heating-eve-preview .period-main {
-  grid-template-columns: minmax(112px, 0.9fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 #heating-eve-preview .period-times {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 3px;
+  flex: 9 1 112px;
 }
 #heating-eve-preview .schedule-time-input {
   width: 100%;
@@ -764,10 +768,20 @@ ha-card {
 }
 #heating-eve-preview .period-preset {
   gap: 5px;
+  flex: 10 1 auto;
+  width: auto;
 }
 #heating-eve-preview .period-preset select {
   padding: 8px 16px 8px 5px;
   font-size: 14px;
+  flex: 1 1 auto;
+  width: auto;
+}
+#heating-eve-preview .base-temperature {
+  flex-wrap: wrap;
+}
+#heating-eve-preview .base-temperature select {
+  max-width: 100%;
 }
 #heating-eve-preview .period .icon-button {
   width: 32px;
