@@ -133,6 +133,12 @@ export class TRVZBControlCard extends HTMLElement {
       ? this._t(preset.nameKey)
       : preset?.name || this._fmt(preset?.temp);
   }
+  /** "Name · 20 °C", or "20 °C" alone when the temperature has no name. */
+  _label(preset) {
+    return preset?.nameKey || preset?.name
+      ? `${this._name(preset)} · ${this._fmt(preset.temp)}`
+      : this._fmt(preset?.temp);
+  }
   _dayName(index, short = false) {
     return this._t(`${short ? "day_short_" : "day_"}${index}`);
   }
@@ -345,10 +351,10 @@ export class TRVZBControlCard extends HTMLElement {
         ? override
           ? this._$("#target-context").textContent
           : next
-            ? `${this._t("next_period", {
+            ? this._t("next_period", {
                 time: nextTime,
-                name: this._name(preset(next.temp)),
-              })} · ${this._fmt(next.temp)}`
+                name: this._label(preset(next.temp)),
+              })
             : this._t("constant_week")
         : mode === "heat"
           ? this._t("schedule_paused")
@@ -424,7 +430,7 @@ export class TRVZBControlCard extends HTMLElement {
     return this._week.presets
       .map(
         (p) =>
-          `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._name(p))} · ${this._fmt(p.temp)}</option>`,
+          `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._label(p))}</option>`,
       )
       .join("");
   }

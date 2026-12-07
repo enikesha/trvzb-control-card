@@ -1711,6 +1711,10 @@ ha-card {
     _name(preset) {
       return preset?.nameKey ? this._t(preset.nameKey) : preset?.name || this._fmt(preset?.temp);
     }
+    /** "Name · 20 °C", or "20 °C" alone when the temperature has no name. */
+    _label(preset) {
+      return preset?.nameKey || preset?.name ? `${this._name(preset)} \xB7 ${this._fmt(preset.temp)}` : this._fmt(preset?.temp);
+    }
     _dayName(index, short = false) {
       return this._t(`${short ? "day_short_" : "day_"}${index}`);
     }
@@ -1853,10 +1857,10 @@ ha-card {
       }) : this._t("schedule_unavailable") : mode === "heat" ? this._t("manual_mode") : this._t("frost_value", {
         temperature: this._fmt(Number(this._entity("frost")?.state))
       });
-      this._$("#next-event-label").textContent = !available ? this._t("unavailable") : mode === "auto" ? override ? this._$("#target-context").textContent : next ? `${this._t("next_period", {
+      this._$("#next-event-label").textContent = !available ? this._t("unavailable") : mode === "auto" ? override ? this._$("#target-context").textContent : next ? this._t("next_period", {
         time: nextTime,
-        name: this._name(preset(next.temp))
-      })} \xB7 ${this._fmt(next.temp)}` : this._t("constant_week") : mode === "heat" ? this._t("schedule_paused") : `${this._t("frost_protection")} \xB7 ${this._fmt(Number(this._entity("frost")?.state))}`;
+        name: this._label(preset(next.temp))
+      }) : this._t("constant_week") : mode === "heat" ? this._t("schedule_paused") : `${this._t("frost_protection")} \xB7 ${this._fmt(Number(this._entity("frost")?.state))}`;
       this._$("#next-event-detail").textContent = !available ? this._t("connection_required") : mode === "auto" ? override ? this._t("resume_next") : next ? this._t("next_temperature", { temperature: this._fmt(next.temp) }) : plan ? this._t("constant_temperature", {
         temperature: this._fmt(plan.active)
       }) : this._t("schedule_unavailable") : mode === "heat" ? this._t("resume_auto") : this._t("minimum_temperature", {
@@ -1903,7 +1907,7 @@ ha-card {
     }
     _options(id) {
       return this._week.presets.map(
-        (p) => `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._name(p))} \xB7 ${this._fmt(p.temp)}</option>`
+        (p) => `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._label(p))}</option>`
       ).join("");
     }
     _renderEditor() {
