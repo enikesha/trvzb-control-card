@@ -1218,7 +1218,7 @@ ha-card {
     devDependencies: {
       "@mdi/js": "7.4.47",
       esbuild: "0.28.2",
-      playwright: "1.64.1"
+      playwright: "1.65.1"
     },
     license: "MIT",
     engines: {
