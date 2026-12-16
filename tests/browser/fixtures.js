@@ -48,3 +48,33 @@ export function radiatorStates() {
   }
   return entities;
 }
+
+/**
+ * The same valve with entity IDs taken from Zigbee2MQTT's property names and the
+ * temperature sensor values current converters report.
+ */
+export function propertyNamedStates() {
+  const rename = (id) =>
+    id
+      .replace("living_room_radiator", "bedroom_radiator")
+      .replace(/_timer_mode_target_temperature$/, "_timer_mode_target_temp")
+      .replace(/_temporary_mode$/, "_temporary_mode_select")
+      .replace(/_temperature_sensor$/, "_temperature_sensor_select");
+  const entities = {};
+  for (const [id, entity] of Object.entries(radiatorStates()))
+    entities[rename(id)] = {
+      ...structuredClone(entity),
+      entity_id: rename(id),
+    };
+  Object.assign(entities["select.bedroom_radiator_temperature_sensor_select"], {
+    state: "remote_temperature",
+    attributes: {
+      options: [
+        "local_temperature",
+        "remote_temperature",
+        "remote_source_offline",
+      ],
+    },
+  });
+  return entities;
+}

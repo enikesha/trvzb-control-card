@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { radiatorStates } from "./fixtures.js";
+import { radiatorStates, propertyNamedStates } from "./fixtures.js";
 import { chromium } from "playwright";
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -292,6 +292,84 @@ import { chromium } from "playwright";
               (s) => el(s).scrollWidth > el(s).clientWidth + 1,
             ),
             height: el(".control-panel").getBoundingClientRect().height,
+            // A select clips its text without overflowing, so compare its
+            // width with the width its longest option needs.
+            // The colour dot sits inside its menu, and a menu that wraps
+            // below the times starts where the times start.
+            misplacedDots: [...c.shadowRoot.querySelectorAll(".period")]
+              .filter((row) => row.offsetParent)
+              .filter((row) => {
+                const box = (s) => row.querySelector(s).getBoundingClientRect();
+                const dot = box(".temperature-dot");
+                const select = box('[data-field="preset"]');
+                const times = box(".period-times");
+                const inside =
+                  dot.left >= select.left &&
+                  dot.right <= select.right &&
+                  dot.top >= select.top &&
+                  dot.bottom <= select.bottom;
+                const wrapped = select.top >= times.bottom;
+                return (
+                  !inside || (wrapped && Math.abs(select.left - times.left) > 1)
+                );
+              })
+              .map((row) => row.dataset.period),
+            baseDot: (() => {
+              const dot = el("#base-dot").getBoundingClientRect();
+              const select = el("#base-temperature").getBoundingClientRect();
+              return {
+                inside:
+                  dot.left >= select.left &&
+                  dot.right <= select.right &&
+                  dot.top >= select.top &&
+                  dot.bottom <= select.bottom,
+                colour:
+                  getComputedStyle(el("#base-dot")).backgroundColor ===
+                  getComputedStyle(el("#timeline")).backgroundColor,
+                // Both temperature menus end at the same right edge.
+                rightAligned: [
+                  ...c.shadowRoot.querySelectorAll(
+                    '.period [data-field="preset"]',
+                  ),
+                ]
+                  .filter((menu) => menu.offsetParent)
+                  .every(
+                    (menu) =>
+                      Math.abs(
+                        menu.getBoundingClientRect().right - select.right,
+                      ) <= 1,
+                  ),
+                textColour:
+                  getComputedStyle(el("#base-temperature")).color ===
+                  getComputedStyle(el('.period [data-field="preset"]')).color,
+              };
+            })(),
+            // Chromium paints the native arrow 4px from the edge whatever the
+            // padding, so every menu draws its own arrow with room around it.
+            nativeArrows: [...c.shadowRoot.querySelectorAll("select")]
+              .filter((select) => select.offsetParent)
+              .filter((select) => {
+                const style = getComputedStyle(select);
+                return (
+                  style.appearance !== "none" ||
+                  !style.backgroundImage.includes("gradient") ||
+                  parseFloat(style.paddingRight) < 28
+                );
+              })
+              .map((select) => select.getAttribute("aria-label")),
+            cutSelects: [
+              ...c.shadowRoot.querySelectorAll("#schedule-section select"),
+            ]
+              .filter((select) => select.offsetParent)
+              .filter((select) => {
+                const width = select.getBoundingClientRect().width;
+                select.style.cssText =
+                  "width: max-content; max-width: none; flex: none";
+                const needed = select.getBoundingClientRect().width;
+                select.style.cssText = "";
+                return width + 1 < needed;
+              })
+              .map((select) => select.getAttribute("aria-label")),
           };
         });
         assert(
@@ -299,6 +377,13 @@ import { chromium } from "playwright";
             layout.statusBelowRoom &&
             layout.modeBelowTarget &&
             !layout.clipped &&
+            layout.cutSelects.length === 0 &&
+            layout.misplacedDots.length === 0 &&
+            layout.baseDot.inside &&
+            layout.baseDot.colour &&
+            layout.baseDot.textColour &&
+            layout.baseDot.rightAligned &&
+            layout.nativeArrows.length === 0 &&
             layout.height < 220,
           `Compact layout ${language}/${width}: ${JSON.stringify(layout)}`,
         );
@@ -478,9 +563,163 @@ import { chromium } from "playwright";
       "Device failure must be visible",
     );
 
+    // A second valve whose entity IDs come from Zigbee2MQTT's property names.
+    await page.evaluate((states) => {
+      window.deviceWrites = [];
+      const card = document.createElement("trvzb-control-card");
+      card.setConfig({
+        type: "custom:trvzb-control-card",
+        entity: "climate.bedroom_radiator",
+        card_id: "bedroom",
+        dashboard: "dashboard-temperature",
+      });
+      const hass = {
+        states,
+        connected: true,
+        locale: { language: "en", time_format: "24" },
+        user: { is_admin: true },
+        config: { time_zone: "Europe/Prague" },
+      };
+      hass.callService = async (domain, service, data) => {
+        window.deviceWrites.push([domain, service, data]);
+        const entity = hass.states[data.entity_id];
+        if (!entity) throw Error("Unknown entity " + data.entity_id);
+        if (domain === "number") entity.state = String(data.value);
+        else if (domain === "select") {
+          entity.state = data.option;
+          if (data.option === "timer")
+            hass.states["climate.bedroom_radiator"].attributes.temperature =
+              Number(
+                hass.states["number.bedroom_radiator_timer_mode_target_temp"]
+                  .state,
+              );
+        }
+        card.hass = { ...hass };
+      };
+      hass.callWS = async () => {
+        throw Error("Unexpected request");
+      };
+      hass.states["climate.bedroom_radiator"].state = "auto";
+      document.body.append(card);
+      card._clock = () => ({ day: 0, minute: 12 * 60, second: 30 });
+      card.hass = hass;
+      window.bedroom = card;
+      window.bedroomHass = hass;
+    }, propertyNamedStates());
+    const bedroom = page.locator("trvzb-control-card").nth(1);
+    await bedroom.locator("#target-up").click();
+    await page.waitForFunction(
+      () => window.bedroom._targetQueue.pending === null,
+    );
+    const timerWrites = await page.evaluate(() =>
+      window.deviceWrites.map(
+        ([domain, service, data]) => `${domain}.${service} ${data.entity_id}`,
+      ),
+    );
+    assert(
+      JSON.stringify(timerWrites) ===
+        JSON.stringify([
+          "number.set_value number.bedroom_radiator_timer_mode_target_temp",
+          "number.set_value number.bedroom_radiator_temporary_mode_duration",
+          "select.select_option select.bedroom_radiator_temporary_mode_select",
+        ]),
+      "Auto adjustment must use the property-named timer entities: " +
+        JSON.stringify(timerWrites),
+    );
+    const sourceView = (state) =>
+      page.evaluate((state) => {
+        const hass = window.bedroomHass;
+        hass.states["select.bedroom_radiator_temperature_sensor_select"].state =
+          state;
+        window.bedroom.hass = { ...hass };
+        const root = window.bedroom.shadowRoot;
+        return {
+          summary: root.querySelector("#settings-summary").textContent,
+          options: [...root.querySelectorAll("#temperature-source option")].map(
+            (o) => `${o.textContent}${o.disabled ? " (disabled)" : ""}`,
+          ),
+          selected: root.querySelector("#temperature-source").value,
+        };
+      }, state);
+    for (const [state, expected] of [
+      [
+        "remote_temperature",
+        {
+          summary: "External sensor",
+          options: ["Built-in", "External"],
+          selected: "remote_temperature",
+        },
+      ],
+      [
+        "local_temperature",
+        {
+          summary: "Built-in sensor",
+          options: ["Built-in", "External"],
+          selected: "local_temperature",
+        },
+      ],
+      [
+        "remote_source_offline",
+        {
+          summary: "External sensor offline",
+          options: ["Built-in", "External", "External, offline (disabled)"],
+          selected: "remote_source_offline",
+        },
+      ],
+    ]) {
+      const view = await sourceView(state);
+      assert(
+        JSON.stringify(view) === JSON.stringify(expected),
+        `Temperature source ${state}: ${JSON.stringify(view)}`,
+      );
+    }
+
+    // Temperatures read from the valve have no names: show each value once.
+    const unnamed = await page.evaluate(() => {
+      const hass = window.bedroomHass;
+      hass.states["number.bedroom_radiator_temporary_mode_duration"].state =
+        "0";
+      hass.states["climate.bedroom_radiator"].attributes.temperature = 16;
+      window.bedroom.hass = { ...hass };
+      const root = window.bedroom.shadowRoot;
+      root.querySelector("#schedule-section").open = true;
+      return {
+        next: root.querySelector("#next-event-label").textContent,
+        options: [
+          ...root.querySelectorAll('.period [data-field="preset"] option'),
+        ].map((o) => o.textContent),
+      };
+    });
+    assert(
+      unnamed.next === "At 17:00 · 19 °C" &&
+        unnamed.options.length > 0 &&
+        unnamed.options.every((text) => /^\d+(\.\d)? °C$/.test(text)),
+      "Unnamed temperatures must not repeat their value: " +
+        JSON.stringify(unnamed),
+    );
+    const baseDot = await page.evaluate(() => {
+      const root = window.bedroom.shadowRoot;
+      const colour = (s) =>
+        getComputedStyle(root.querySelector(s)).backgroundColor;
+      const before = colour("#base-dot");
+      const select = root.querySelector("#base-temperature");
+      select.value = [...select.options].find((o) => !o.selected).value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return {
+        before,
+        after: colour("#base-dot"),
+        timeline: colour("#timeline"),
+      };
+    });
+    assert(
+      baseDot.after !== baseDot.before && baseDot.after === baseDot.timeline,
+      "The base temperature dot must follow the chosen temperature: " +
+        JSON.stringify(baseDot),
+    );
+
     assert(errors.length === 0, errors.join("\n"));
     console.log(
-      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; zero real device writes and JS errors.",
+      "PASS: HTTP preset creation/persistence; 24h default for automatic English locale vs en-US browser; focus stability; two-ended edits; invalid-time retention/save blocking; 12h noon/midnight; format switching; 320/430/1280 layout with uncut temperature menus; native timer Auto override; immediate rapid target presses with slow confirmations; Manual timer cancellation; failure rollback; Zigbee2MQTT property-named entities and temperature sources; unnamed temperatures shown once; zero real device writes and JS errors.",
     );
   } finally {
     await browser.close();

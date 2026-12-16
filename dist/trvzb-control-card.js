@@ -63,7 +63,7 @@ SOFTWARE.
   };
 
   // src/card.html
-  var card_default = '<div id="heating-eve-preview">\n  <main\n    class="ha-demo"\n    aria-label="Living room radiator control"\n    data-i18n-aria-label="control_title"\n  >\n    <header class="device-header">\n      <span class="device-icon"\n        ><ha-icon icon="mdi:radiator" aria-hidden="true"></ha-icon\n      ></span>\n      <button\n        type="button"\n        class="device-name"\n        data-more-info\n        aria-haspopup="dialog"\n      >\n        <span class="device-title" data-i18n="room_name">Living room</span>\n        <span\n          ><span data-i18n="device_name">Radiator \xB7 SONOFF TRVZB</span></span\n        >\n      </button>\n      <span\n        class="battery"\n        aria-label="Battery 100 percent"\n        data-i18n-aria-label="battery_label"\n        ><ha-icon icon="mdi:battery" aria-hidden="true"></ha-icon>\u2014</span\n      >\n    </header>\n    <div class="ha-content">\n      <section\n        class="control-panel"\n        aria-label="Temperature and mode"\n        data-i18n-aria-label="temperature_and_mode"\n      >\n        <div class="temperature-grid">\n          <div class="room-temperature">\n            <span><span data-i18n="room_temperature_short">Room</span></span>\n            <div>\n              <span id="current-temperature">\u2014</span\n              ><span class="temperature-unit">\xB0C</span>\n            </div>\n          </div>\n          <div class="target-temperature">\n            <div class="setpoint-label">\n              <span data-i18n="target_temperature_short">Target</span>\n            </div>\n            <div class="setpoint-stepper">\n              <button\n                type="button"\n                class="setpoint-button"\n                id="target-down"\n                aria-label="Decrease target temperature"\n                data-i18n-aria-label="target_down"\n              >\n                <ha-icon icon="mdi:minus" aria-hidden="true"></ha-icon></button\n              ><output id="target-temperature" aria-live="polite"></output\n              ><button\n                type="button"\n                class="setpoint-button"\n                id="target-up"\n                aria-label="Increase target temperature"\n                data-i18n-aria-label="target_up"\n              >\n                <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>\n              </button>\n            </div>\n          </div>\n        </div>\n        <div class="mode-row">\n          <span\n            class="heating-status"\n            id="heating-status"\n            aria-live="polite"\n          ></span>\n          <div\n            class="mode-picker"\n            aria-label="Radiator mode"\n            data-i18n-aria-label="device_mode"\n          >\n            <button type="button" data-mode="auto">\n              <ha-icon icon="mdi:calendar-clock" aria-hidden="true"></ha-icon\n              ><span data-i18n="mode_auto">Auto</span></button\n            ><button type="button" data-mode="heat">\n              <ha-icon\n                icon="mdi:hand-back-right-outline"\n                aria-hidden="true"\n              ></ha-icon\n              ><span data-i18n="mode_manual">Manual</span></button\n            ><button type="button" data-mode="off">\n              <ha-icon icon="mdi:power" aria-hidden="true"></ha-icon\n              ><span data-i18n="mode_off">Off</span>\n            </button>\n          </div>\n        </div>\n        <div\n          id="target-context"\n          class="target-context"\n          aria-live="polite"\n        ></div>\n        <div class="next-event">\n          <ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon>\n          <div>\n            <span id="next-event-label"></span\n            ><span id="next-event-detail"></span>\n          </div>\n          <button type="button" class="text-button" id="resume-schedule" hidden>\n            <span data-i18n="resume">Resume</span>\n          </button>\n        </div>\n      </section>\n      <details class="device-section" id="schedule-section">\n        <summary>\n          <ha-icon\n            icon="mdi:calendar-month-outline"\n            aria-hidden="true"\n          ></ha-icon\n          ><span\n            ><span data-i18n="schedule">Schedule</span\n            ><small id="schedule-summary"\n              ><span data-i18n="schedule_intro"\n                >Custom temperatures and time slots</span\n              ></small\n            ></span\n          ><ha-icon\n            icon="mdi:chevron-down"\n            aria-hidden="true"\n            class="disclosure-icon"\n          ></ha-icon>\n        </summary>\n        <div class="schedule-body">\n          <section class="ha-panel" aria-labelledby="temperatures-heading">\n            <div class="section-title">\n              <h3 id="temperatures-heading">\n                <span data-i18n="temperatures">Temperatures</span>\n              </h3>\n            </div>\n            <div id="temperature-list"></div>\n            <button class="text-button" id="add-temperature" type="button">\n              <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon\n              ><span data-i18n="add_temperature">Add temperature</span>\n            </button>\n          </section>\n          <section\n            class="ha-panel schedule-panel"\n            aria-labelledby="schedule-heading"\n          >\n            <div class="section-title">\n              <h3 id="schedule-heading">\n                <span data-i18n="schedule">Schedule</span>\n              </h3>\n              <button\n                class="icon-button"\n                id="copy-day"\n                type="button"\n                aria-label="Copy day"\n                data-i18n-aria-label="copy_day"\n              >\n                <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>\n              </button>\n            </div>\n            <div\n              class="day-picker"\n              id="day-picker"\n              aria-label="Day of the week"\n              data-i18n-aria-label="day_of_week"\n            ></div>\n            <div class="day-title">\n              <span id="day-title"></span><span id="day-count"></span>\n            </div>\n            <div class="timeline-axis">\n              <span>00</span><span>06</span><span>12</span><span>18</span\n              ><span>24</span>\n            </div>\n            <div\n              class="timeline"\n              id="timeline"\n              aria-label="Temperatures throughout the day"\n              data-i18n-aria-label="daily_timeline"\n            ></div>\n            <label class="base-temperature"\n              ><span><span data-i18n="otherwise">At other times</span></span\n              ><select\n                id="base-temperature"\n                aria-label="Temperature outside time slots"\n                data-i18n-aria-label="base_temperature"\n              ></select\n            ></label>\n            <div id="period-list" class="period-list"></div>\n            <button class="text-button" id="add-period" type="button">\n              <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon\n              ><span data-i18n="add_period">Add time slot</span>\n            </button>\n            <div\n              id="schedule-error"\n              class="error-message"\n              role="alert"\n              hidden\n            ></div>\n          </section>\n          <div class="save-row">\n            <span id="save-status" aria-live="polite"\n              ><span data-i18n="demo_changes"\n                >Changes stay in this preview</span\n              ></span\n            ><button class="primary-button" id="save-schedule" type="button">\n              <span data-i18n="save">Save</span>\n            </button>\n          </div>\n        </div>\n      </details>\n      <details class="device-section" id="settings-section">\n        <summary>\n          <ha-icon icon="mdi:tune" aria-hidden="true"></ha-icon\n          ><span\n            ><span data-i18n="settings">Settings</span\n            ><small id="settings-summary"\n              ><span data-i18n="settings_intro"\n                >External sensor \xB7 frost protection</span\n              ></small\n            ></span\n          ><ha-icon\n            icon="mdi:chevron-down"\n            aria-hidden="true"\n            class="disclosure-icon"\n          ></ha-icon>\n        </summary>\n        <div class="settings-body">\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="child_lock">Child lock</span\n              ><small\n                ><span data-i18n="child_lock_help"\n                  >Prevent accidental dial changes</span\n                ></small\n              ></span\n            ><input\n              class="ha-switch"\n              id="child-lock"\n              type="checkbox"\n              role="switch"\n          /></label>\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="open_window">Open window detection</span\n              ><small\n                ><span data-i18n="open_window_help"\n                  >Pause on a rapid temperature drop</span\n                ></small\n              ></span\n            ><input\n              class="ha-switch"\n              id="open-window"\n              type="checkbox"\n              role="switch"\n          /></label>\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="temperature_source"\n                >Temperature sensor</span\n              ></span\n            ><select\n              id="temperature-source"\n              aria-label="Temperature sensor"\n              data-i18n-aria-label="temperature_source"\n            >\n              <option value="external" data-i18n="source_external">\n                External\n              </option>\n              <option value="internal" data-i18n="source_internal">\n                Built-in\n              </option>\n            </select></label\n          >\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="frost_protection">Frost protection</span></span\n            ><span class="numeric-setting"\n              ><input\n                id="frost-temperature"\n                type="number"\n                min="4"\n                max="10"\n                step="0.5"\n                value="7"\n                aria-label="Frost protection temperature"\n                data-i18n-aria-label="frost_temperature"\n              />\xB0C</span\n            ></label\n          >\n        </div>\n      </details>\n    </div>\n    <div class="device-feedback" role="status" aria-live="polite" hidden></div>\n    <div id="dialog-layer" class="dialog-layer" hidden></div>\n  </main>\n</div>\n';
+  var card_default = '<div id="heating-eve-preview">\n  <main\n    class="ha-demo"\n    aria-label="Living room radiator control"\n    data-i18n-aria-label="control_title"\n  >\n    <header class="device-header">\n      <span class="device-icon"\n        ><ha-icon icon="mdi:radiator" aria-hidden="true"></ha-icon\n      ></span>\n      <button\n        type="button"\n        class="device-name"\n        data-more-info\n        aria-haspopup="dialog"\n      >\n        <span class="device-title" data-i18n="room_name">Living room</span>\n        <span\n          ><span data-i18n="device_name">Radiator \xB7 SONOFF TRVZB</span></span\n        >\n      </button>\n      <span\n        class="battery"\n        aria-label="Battery 100 percent"\n        data-i18n-aria-label="battery_label"\n        ><ha-icon icon="mdi:battery" aria-hidden="true"></ha-icon>\u2014</span\n      >\n    </header>\n    <div class="ha-content">\n      <section\n        class="control-panel"\n        aria-label="Temperature and mode"\n        data-i18n-aria-label="temperature_and_mode"\n      >\n        <div class="temperature-grid">\n          <div class="room-temperature">\n            <span><span data-i18n="room_temperature_short">Room</span></span>\n            <div>\n              <span id="current-temperature">\u2014</span\n              ><span class="temperature-unit">\xB0C</span>\n            </div>\n          </div>\n          <div class="target-temperature">\n            <div class="setpoint-label">\n              <span data-i18n="target_temperature_short">Target</span>\n            </div>\n            <div class="setpoint-stepper">\n              <button\n                type="button"\n                class="setpoint-button"\n                id="target-down"\n                aria-label="Decrease target temperature"\n                data-i18n-aria-label="target_down"\n              >\n                <ha-icon icon="mdi:minus" aria-hidden="true"></ha-icon></button\n              ><output id="target-temperature" aria-live="polite"></output\n              ><button\n                type="button"\n                class="setpoint-button"\n                id="target-up"\n                aria-label="Increase target temperature"\n                data-i18n-aria-label="target_up"\n              >\n                <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>\n              </button>\n            </div>\n          </div>\n        </div>\n        <div class="mode-row">\n          <span\n            class="heating-status"\n            id="heating-status"\n            aria-live="polite"\n          ></span>\n          <div\n            class="mode-picker"\n            aria-label="Radiator mode"\n            data-i18n-aria-label="device_mode"\n          >\n            <button type="button" data-mode="auto">\n              <ha-icon icon="mdi:calendar-clock" aria-hidden="true"></ha-icon\n              ><span data-i18n="mode_auto">Auto</span></button\n            ><button type="button" data-mode="heat">\n              <ha-icon\n                icon="mdi:hand-back-right-outline"\n                aria-hidden="true"\n              ></ha-icon\n              ><span data-i18n="mode_manual">Manual</span></button\n            ><button type="button" data-mode="off">\n              <ha-icon icon="mdi:power" aria-hidden="true"></ha-icon\n              ><span data-i18n="mode_off">Off</span>\n            </button>\n          </div>\n        </div>\n        <div\n          id="target-context"\n          class="target-context"\n          aria-live="polite"\n        ></div>\n        <div class="next-event">\n          <ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon>\n          <div>\n            <span id="next-event-label"></span\n            ><span id="next-event-detail"></span>\n          </div>\n          <button type="button" class="text-button" id="resume-schedule" hidden>\n            <span data-i18n="resume">Resume</span>\n          </button>\n        </div>\n      </section>\n      <details class="device-section" id="schedule-section">\n        <summary>\n          <ha-icon\n            icon="mdi:calendar-month-outline"\n            aria-hidden="true"\n          ></ha-icon\n          ><span\n            ><span data-i18n="schedule">Schedule</span\n            ><small id="schedule-summary"\n              ><span data-i18n="schedule_intro"\n                >Custom temperatures and time slots</span\n              ></small\n            ></span\n          ><ha-icon\n            icon="mdi:chevron-down"\n            aria-hidden="true"\n            class="disclosure-icon"\n          ></ha-icon>\n        </summary>\n        <div class="schedule-body">\n          <section class="ha-panel" aria-labelledby="temperatures-heading">\n            <div class="section-title">\n              <h3 id="temperatures-heading">\n                <span data-i18n="temperatures">Temperatures</span>\n              </h3>\n            </div>\n            <div id="temperature-list"></div>\n            <button class="text-button" id="add-temperature" type="button">\n              <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon\n              ><span data-i18n="add_temperature">Add temperature</span>\n            </button>\n          </section>\n          <section\n            class="ha-panel schedule-panel"\n            aria-labelledby="schedule-heading"\n          >\n            <div class="section-title">\n              <h3 id="schedule-heading">\n                <span data-i18n="schedule">Schedule</span>\n              </h3>\n              <button\n                class="icon-button"\n                id="copy-day"\n                type="button"\n                aria-label="Copy day"\n                data-i18n-aria-label="copy_day"\n              >\n                <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>\n              </button>\n            </div>\n            <div\n              class="day-picker"\n              id="day-picker"\n              aria-label="Day of the week"\n              data-i18n-aria-label="day_of_week"\n            ></div>\n            <div class="day-title">\n              <span id="day-title"></span><span id="day-count"></span>\n            </div>\n            <div class="timeline-axis">\n              <span>00</span><span>06</span><span>12</span><span>18</span\n              ><span>24</span>\n            </div>\n            <div\n              class="timeline"\n              id="timeline"\n              aria-label="Temperatures throughout the day"\n              data-i18n-aria-label="daily_timeline"\n            ></div>\n            <label class="base-temperature"\n              ><span><span data-i18n="otherwise">At other times</span></span\n              ><span class="base-preset"\n                ><span\n                  class="temperature-dot"\n                  id="base-dot"\n                  aria-hidden="true"\n                ></span\n                ><select\n                  id="base-temperature"\n                  aria-label="Temperature outside time slots"\n                  data-i18n-aria-label="base_temperature"\n                ></select></span\n            ></label>\n            <div id="period-list" class="period-list"></div>\n            <button class="text-button" id="add-period" type="button">\n              <ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon\n              ><span data-i18n="add_period">Add time slot</span>\n            </button>\n            <div\n              id="schedule-error"\n              class="error-message"\n              role="alert"\n              hidden\n            ></div>\n          </section>\n          <div class="save-row">\n            <span id="save-status" aria-live="polite"\n              ><span data-i18n="demo_changes"\n                >Changes stay in this preview</span\n              ></span\n            ><button class="primary-button" id="save-schedule" type="button">\n              <span data-i18n="save">Save</span>\n            </button>\n          </div>\n        </div>\n      </details>\n      <details class="device-section" id="settings-section">\n        <summary>\n          <ha-icon icon="mdi:tune" aria-hidden="true"></ha-icon\n          ><span\n            ><span data-i18n="settings">Settings</span\n            ><small id="settings-summary"\n              ><span data-i18n="settings_intro"\n                >External sensor \xB7 frost protection</span\n              ></small\n            ></span\n          ><ha-icon\n            icon="mdi:chevron-down"\n            aria-hidden="true"\n            class="disclosure-icon"\n          ></ha-icon>\n        </summary>\n        <div class="settings-body">\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="child_lock">Child lock</span\n              ><small\n                ><span data-i18n="child_lock_help"\n                  >Prevent accidental dial changes</span\n                ></small\n              ></span\n            ><input\n              class="ha-switch"\n              id="child-lock"\n              type="checkbox"\n              role="switch"\n          /></label>\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="open_window">Open window detection</span\n              ><small\n                ><span data-i18n="open_window_help"\n                  >Pause on a rapid temperature drop</span\n                ></small\n              ></span\n            ><input\n              class="ha-switch"\n              id="open-window"\n              type="checkbox"\n              role="switch"\n          /></label>\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="temperature_source"\n                >Temperature sensor</span\n              ></span\n            ><select\n              id="temperature-source"\n              aria-label="Temperature sensor"\n              data-i18n-aria-label="temperature_source"\n            >\n              <option value="external" data-i18n="source_external">\n                External\n              </option>\n              <option value="internal" data-i18n="source_internal">\n                Built-in\n              </option>\n            </select></label\n          >\n          <label class="setting-row"\n            ><span\n              ><span data-i18n="frost_protection">Frost protection</span></span\n            ><span class="numeric-setting"\n              ><input\n                id="frost-temperature"\n                type="number"\n                min="4"\n                max="10"\n                step="0.5"\n                value="7"\n                aria-label="Frost protection temperature"\n                data-i18n-aria-label="frost_temperature"\n              />\xB0C</span\n            ></label\n          >\n        </div>\n      </details>\n    </div>\n    <div class="device-feedback" role="status" aria-live="polite" hidden></div>\n    <div id="dialog-layer" class="dialog-layer" hidden></div>\n  </main>\n</div>\n';
 
   // src/card.css
   var card_default2 = `:host {
@@ -512,7 +512,7 @@ ha-card {
   gap: 10px;
   margin-bottom: 14px;
 }
-#heating-eve-preview .base-temperature > span {
+#heating-eve-preview .base-temperature > span:first-child {
   color: var(--ha-secondary);
   font-size: 13px;
 }
@@ -521,10 +521,23 @@ ha-card {
   border: 0;
   border-bottom: 1px solid var(--ha-secondary);
   border-radius: 5px 5px 0 0;
-  padding: 9px 24px 9px 10px;
+  padding: 9px 32px 9px 10px;
   min-height: 44px;
   max-width: 100%;
   font-size: 16px;
+}
+/* Chromium paints the native arrow 4px from the edge whatever the padding,
+   so draw a small triangle 12px in, in the secondary text colour. */
+#heating-eve-preview select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ha-secondary) 50%),
+    linear-gradient(135deg, var(--ha-secondary) 50%, transparent 50%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 #heating-eve-preview .base-temperature select {
   max-width: 54%;
@@ -595,7 +608,7 @@ ha-card {
 #heating-eve-preview .period .time-meridiem {
   width: 64px;
   min-width: 0;
-  padding: 8px 2px;
+  padding: 8px 28px 8px 8px;
   font-size: 13px;
   min-height: 44px;
 }
@@ -811,19 +824,23 @@ ha-card {
   }
 }
 
-/* Keep an interval's time, preset and remove action on one aligned row. */
+/* Keep an interval's time, preset and remove action on one aligned row.
+   When the longest temperature name does not fit beside the times, the
+   temperature moves below them instead of being cut off. */
 #heating-eve-preview .period {
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
 }
 #heating-eve-preview .period-main {
-  grid-template-columns: minmax(112px, 0.9fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 #heating-eve-preview .period-times {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 3px;
+  flex: 9 1 112px;
 }
 #heating-eve-preview .schedule-time-input {
   width: 100%;
@@ -831,10 +848,45 @@ ha-card {
   font-size: 14px;
 }
 #heating-eve-preview .period-preset {
-  gap: 5px;
+  position: relative;
+  flex: 10 1 auto;
+  width: auto;
+}
+/* The colour dot sits inside the menu, so a menu below the times lines up
+   with them, and both temperature menus look the same. */
+#heating-eve-preview .base-preset {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#heating-eve-preview .period-preset .temperature-dot,
+#heating-eve-preview .base-preset .temperature-dot {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 #heating-eve-preview .period-preset select {
-  padding: 8px 16px 8px 5px;
+  padding: 8px 32px 8px 24px;
+  font-size: 14px;
+  flex: 1 1 auto;
+  width: auto;
+}
+/* Leave the time slots' 32px delete column and 2px gap free, so both
+   temperature menus end at the same right edge. */
+#heating-eve-preview .base-temperature {
+  flex-wrap: wrap;
+  padding-right: 34px;
+}
+#heating-eve-preview .base-temperature select {
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding: 8px 32px 8px 24px;
   font-size: 14px;
 }
 #heating-eve-preview .period .icon-button {
@@ -891,6 +943,7 @@ ha-card {
     temperature_source: "Temperature sensor",
     source_external: "External",
     source_internal: "Built-in",
+    source_external_offline: "External, offline",
     frost_protection: "Frost protection",
     frost_temperature: "Frost protection temperature",
     demo_time: "Preview \xB7 Wednesday, 20:30",
@@ -908,6 +961,7 @@ ha-card {
     resume_auto: "Switch to Auto to resume the schedule",
     external_sensor: "External sensor",
     internal_sensor: "Built-in sensor",
+    external_offline_sensor: "External sensor offline",
     dial_locked: "dial locked",
     invalid_period: "The start must be earlier than the end.",
     overlap: "Time slots overlap. Choose a different time.",
@@ -1033,6 +1087,7 @@ ha-card {
     temperature_source: "\u0414\u0430\u0442\u0447\u0438\u043A \u0442\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u044B",
     source_external: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439",
     source_internal: "\u0412 \u0433\u043E\u043B\u043E\u0432\u043A\u0435",
+    source_external_offline: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439, \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
     frost_protection: "\u0417\u0430\u0449\u0438\u0442\u0430 \u043E\u0442 \u0437\u0430\u043C\u0435\u0440\u0437\u0430\u043D\u0438\u044F",
     frost_temperature: "\u0422\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u0430\u0449\u0438\u0442\u044B \u043E\u0442 \u0437\u0430\u043C\u0435\u0440\u0437\u0430\u043D\u0438\u044F",
     demo_time: "\u041F\u0440\u0438\u043C\u0435\u0440 \xB7 \u0441\u0440\u0435\u0434\u0430, 20:30",
@@ -1050,6 +1105,7 @@ ha-card {
     resume_auto: "\u0412\u0435\u0440\u043D\u0451\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u0432 \u0410\u0432\u0442\u043E",
     external_sensor: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0434\u0430\u0442\u0447\u0438\u043A",
     internal_sensor: "\u0414\u0430\u0442\u0447\u0438\u043A \u0432 \u0433\u043E\u043B\u043E\u0432\u043A\u0435",
+    external_offline_sensor: "\u0412\u043D\u0435\u0448\u043D\u0438\u0439 \u0434\u0430\u0442\u0447\u0438\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
     dial_locked: "\u043A\u0440\u0443\u0442\u0438\u043B\u043A\u0430 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u0430",
     invalid_period: "\u041D\u0430\u0447\u0430\u043B\u043E \u0438\u043D\u0442\u0435\u0440\u0432\u0430\u043B\u0430 \u0434\u043E\u043B\u0436\u043D\u043E \u0431\u044B\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435 \u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F.",
     overlap: "\u0418\u043D\u0442\u0435\u0440\u0432\u0430\u043B\u044B \u043F\u0435\u0440\u0435\u0441\u0435\u043A\u0430\u044E\u0442\u0441\u044F. \u0412\u044B\u0431\u0435\u0440\u0438 \u0434\u0440\u0443\u0433\u043E\u0435 \u0432\u0440\u0435\u043C\u044F.",
@@ -1556,6 +1612,68 @@ ha-card {
     };
   }
 
+  // src/entities.js
+  function entityCandidates(config) {
+    const base = config.entity.slice("climate.".length);
+    const ids = (option, ...defaults) => option ? [option] : defaults;
+    return {
+      climate: [config.entity],
+      timerTarget: ids(
+        config.timer_target_entity,
+        `number.${base}_timer_mode_target_temperature`,
+        `number.${base}_timer_mode_target_temp`
+      ),
+      timerDuration: ids(
+        config.timer_duration_entity,
+        `number.${base}_temporary_mode_duration`
+      ),
+      timerMode: ids(
+        config.timer_mode_entity,
+        `select.${base}_temporary_mode`,
+        `select.${base}_temporary_mode_select`
+      ),
+      battery: ids(config.battery_entity, `sensor.${base}_battery`),
+      source: ids(
+        config.source_entity,
+        `select.${base}_temperature_sensor`,
+        `select.${base}_temperature_sensor_select`
+      ),
+      lock: ids(config.lock_entity, `switch.${base}_child_lock`),
+      window: ids(config.window_entity, `switch.${base}_open_window`),
+      frost: ids(
+        config.frost_entity,
+        `number.${base}_frost_protection_temperature`
+      )
+    };
+  }
+  function resolveEntityIds(candidates, states = {}) {
+    return Object.fromEntries(
+      Object.entries(candidates).map(([key, ids]) => [
+        key,
+        ids.find((id) => states[id]) ?? ids[0]
+      ])
+    );
+  }
+
+  // src/temperature-source.js
+  var KINDS = {
+    internal: "internal",
+    local_temperature: "internal",
+    external: "external",
+    remote_temperature: "external",
+    remote_source_offline: "external_offline"
+  };
+  function sourceKind(value) {
+    return Object.hasOwn(KINDS, value) ? KINDS[value] : void 0;
+  }
+  function selectableSources(options, current) {
+    return options.map((value) => ({
+      value,
+      kind: sourceKind(value),
+      disabled: sourceKind(value) === "external_offline"
+    })).filter((option) => !option.disabled || option.value === current);
+  }
+
   // src/card.js
   var catalogs = { en: en_default, ru: ru_default };
   var CARD_VERSION = package_default.version;
@@ -1589,17 +1707,8 @@ ha-card {
         this._selectedEntity = config.entity;
       }
       this._config = clone(config);
-      this._ids = {
-        climate: config.entity,
-        timerTarget: config.timer_target_entity || `number.${base}_timer_mode_target_temperature`,
-        timerDuration: config.timer_duration_entity || `number.${base}_temporary_mode_duration`,
-        timerMode: config.timer_mode_entity || `select.${base}_temporary_mode`,
-        battery: config.battery_entity || `sensor.${base}_battery`,
-        source: config.source_entity || `select.${base}_temperature_sensor`,
-        lock: config.lock_entity || `switch.${base}_child_lock`,
-        window: config.window_entity || `switch.${base}_open_window`,
-        frost: config.frost_entity || `number.${base}_frost_protection_temperature`
-      };
+      this._entityCandidates = entityCandidates(config);
+      this._ids = resolveEntityIds(this._entityCandidates, this._hass?.states);
       this._scheduleIds = config.schedule_entities || WEEKDAYS.map((day) => `text.${base}_weekly_schedule_${day}`);
       if (this._scheduleIds.length !== 7)
         throw new Error(
@@ -1624,6 +1733,8 @@ ha-card {
     }
     set hass(value) {
       this._hass = value;
+      if (this._entityCandidates)
+        this._ids = resolveEntityIds(this._entityCandidates, value?.states);
       if (this._root) this._refresh();
     }
     getCardSize() {
@@ -1651,6 +1762,10 @@ ha-card {
     }
     _name(preset) {
       return preset?.nameKey ? this._t(preset.nameKey) : preset?.name || this._fmt(preset?.temp);
+    }
+    /** "Name · 20 °C", or "20 °C" alone when the temperature has no name. */
+    _label(preset) {
+      return preset?.nameKey || preset?.name ? `${this._name(preset)} \xB7 ${this._fmt(preset.temp)}` : this._fmt(preset?.temp);
     }
     _dayName(index, short = false) {
       return this._t(`${short ? "day_short_" : "day_"}${index}`);
@@ -1794,10 +1909,10 @@ ha-card {
       }) : this._t("schedule_unavailable") : mode === "heat" ? this._t("manual_mode") : this._t("frost_value", {
         temperature: this._fmt(Number(this._entity("frost")?.state))
       });
-      this._$("#next-event-label").textContent = !available ? this._t("unavailable") : mode === "auto" ? override ? this._$("#target-context").textContent : next ? `${this._t("next_period", {
+      this._$("#next-event-label").textContent = !available ? this._t("unavailable") : mode === "auto" ? override ? this._$("#target-context").textContent : next ? this._t("next_period", {
         time: nextTime,
-        name: this._name(preset(next.temp))
-      })} \xB7 ${this._fmt(next.temp)}` : this._t("constant_week") : mode === "heat" ? this._t("schedule_paused") : `${this._t("frost_protection")} \xB7 ${this._fmt(Number(this._entity("frost")?.state))}`;
+        name: this._label(preset(next.temp))
+      }) : this._t("constant_week") : mode === "heat" ? this._t("schedule_paused") : `${this._t("frost_protection")} \xB7 ${this._fmt(Number(this._entity("frost")?.state))}`;
       this._$("#next-event-detail").textContent = !available ? this._t("connection_required") : mode === "auto" ? override ? this._t("resume_next") : next ? this._t("next_temperature", { temperature: this._fmt(next.temp) }) : plan ? this._t("constant_temperature", {
         temperature: this._fmt(plan.active)
       }) : this._t("schedule_unavailable") : mode === "heat" ? this._t("resume_auto") : this._t("minimum_temperature", {
@@ -1823,9 +1938,12 @@ ha-card {
       }
       const source = this._entity("source");
       const select = this._$("#temperature-source");
-      const options = source?.attributes.options || [];
+      const options = selectableSources(
+        source?.attributes.options || [],
+        source?.state
+      );
       select.innerHTML = options.map(
-        (value) => `<option value="${escapeHTML(value)}">${escapeHTML(value === "internal" ? this._t("source_internal") : value === "external" ? this._t("source_external") : value)}</option>`
+        ({ value, kind, disabled }) => `<option value="${escapeHTML(value)}"${disabled ? " disabled" : ""}>${escapeHTML(kind ? this._t(`source_${kind}`) : value)}</option>`
       ).join("");
       select.value = source?.state;
       select.disabled = this._busy || !this._available(source) || this._hass.connected === false;
@@ -1837,11 +1955,11 @@ ha-card {
       input.max = frost?.attributes.max ?? 35;
       input.step = frost?.attributes.step ?? 0.5;
       input.disabled = this._busy || !this._available(frost) || this._hass.connected === false;
-      this._$("#settings-summary").textContent = `${source?.state === "internal" ? this._t("internal_sensor") : this._t("external_sensor")}${this._entity("lock")?.state === "on" ? " \xB7 " + this._t("dial_locked") : ""}`;
+      this._$("#settings-summary").textContent = `${this._t(`${sourceKind(source?.state) || "external"}_sensor`)}${this._entity("lock")?.state === "on" ? " \xB7 " + this._t("dial_locked") : ""}`;
     }
     _options(id) {
       return this._week.presets.map(
-        (p) => `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._name(p))} \xB7 ${this._fmt(p.temp)}</option>`
+        (p) => `<option value="${escapeHTML(p.id)}" ${p.id === id ? "selected" : ""}>${escapeHTML(this._label(p))}</option>`
       ).join("");
     }
     _renderEditor() {
@@ -1869,6 +1987,10 @@ ha-card {
       });
       this._$("#base-temperature").innerHTML = this._options(day.base);
       this._$("#timeline").style.background = preset(day.base).color;
+      this._$("#base-dot").style.setProperty(
+        "--preset-color",
+        preset(day.base).color
+      );
       this._$("#timeline").innerHTML = renderTimeline(
         day,
         week.presets,

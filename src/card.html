@@ -179,11 +179,17 @@
             ></div>
             <label class="base-temperature"
               ><span><span data-i18n="otherwise">At other times</span></span
-              ><select
-                id="base-temperature"
-                aria-label="Temperature outside time slots"
-                data-i18n-aria-label="base_temperature"
-              ></select
+              ><span class="base-preset"
+                ><span
+                  class="temperature-dot"
+                  id="base-dot"
+                  aria-hidden="true"
+                ></span
+                ><select
+                  id="base-temperature"
+                  aria-label="Temperature outside time slots"
+                  data-i18n-aria-label="base_temperature"
+                ></select></span
             ></label>
             <div id="period-list" class="period-list"></div>
             <button class="text-button" id="add-period" type="button">
