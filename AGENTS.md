@@ -2,7 +2,7 @@
 
 - Write source code, comments, documentation, and commit messages in English.
 - English is the source UI language and the fallback for unsupported locales or missing keys.
-- Put user-facing text, validation messages, and accessibility labels in `src/locales/en.json`; provide Russian in `src/locales/ru.json`.
+- Put user-facing text, validation messages, and accessibility labels in `src/locales/en.json`; provide Russian in `src/locales/ru.json` and German in `src/locales/de.json`.
 - For the future HA card, read the current user's language from `hass.locale.language` or `hass.language`. Do not use the server's language as the user's language.
 - Preserve user-entered names. Only built-in preset labels are translated.
 - Production sources are in `src/`, separate from `prototype/control.template.html`. Keep time conversion and schedule validation out of HTML templates. Run `npm run build` to regenerate `prototype/control.html`. Do not hand-edit generated `prototype/control.html` or `dist/trvzb-control-card.js`.
