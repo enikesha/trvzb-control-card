@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createLocalizer, resolveLanguage } from "../src/localize.js";
 
 const catalogs = Object.fromEntries(
-  ["en", "ru"].map((code) => [
+  ["en", "ru", "de"].map((code) => [
     code,
     JSON.parse(
       readFileSync(
@@ -32,7 +32,7 @@ test("HA current-user locale takes priority, with English as default", () => {
 });
 
 test("unsupported languages and missing translations fall back to English", () => {
-  assert.equal(createLocalizer(catalogs, "de-DE").t("schedule"), "Schedule");
+  assert.equal(createLocalizer(catalogs, "fr-FR").t("schedule"), "Schedule");
   assert.equal(createLocalizer(catalogs, "RU_ru").t("schedule"), "Расписание");
   const fallback = createLocalizer({ en: catalogs.en, ru: {} }, "ru");
   assert.equal(fallback.t("period_count", { count: 2 }), "2 time slots");
@@ -50,21 +50,29 @@ test("localized decimal separators and plural forms", () => {
   assert.equal(ru.t("period_count", { count: 2 }), "2 интервала");
   assert.equal(ru.t("period_count", { count: 5 }), "5 интервалов");
   assert.equal(ru.t("period_count", { count: 21 }), "21 интервал");
+  const de = createLocalizer(catalogs, "de-DE");
+  assert.equal(de.language, "de");
+  assert.equal(de.number(19.8), "19,8");
+  assert.equal(de.t("schedule_count", { count: 1 }), "1 Temperatur");
+  assert.equal(de.t("schedule_count", { count: 2 }), "2 Temperaturen");
 });
 
 test("all catalogs contain matching keys and placeholders", () => {
-  assert.deepEqual(
-    Object.keys(catalogs.en).sort(),
-    Object.keys(catalogs.ru).sort(),
-  );
   const placeholders = (value) =>
     [...new Set(JSON.stringify(value).match(/\{\w+\}/g) || [])].sort();
-  for (const key of Object.keys(catalogs.en)) {
+  for (const code of ["ru", "de"]) {
     assert.deepEqual(
-      placeholders(catalogs.en[key]),
-      placeholders(catalogs.ru[key]),
-      key,
+      Object.keys(catalogs.en).sort(),
+      Object.keys(catalogs[code]).sort(),
+      code,
     );
+    for (const key of Object.keys(catalogs.en)) {
+      assert.deepEqual(
+        placeholders(catalogs.en[key]),
+        placeholders(catalogs[code][key]),
+        `${code}: ${key}`,
+      );
+    }
   }
 });
 

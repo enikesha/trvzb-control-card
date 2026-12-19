@@ -23,7 +23,7 @@ On Linux, use `npx playwright install --with-deps chromium` to install Chromium 
 - `src/time.js`: HA time preferences and canonical 24-hour input.
 - `src/presets.js`: UI identifiers compatible with HTTP origins.
 - `src/schedule.js`: schedule validation, conversion, and timezone lookup.
-- `src/localize.js` and `src/locales/`: English and Russian catalogs.
+- `src/localize.js` and `src/locales/`: English, Russian, and German catalogs.
 - `scripts/build-card.mjs`: esbuild bundle and linked source map.
 - `tests/`: unit tests and an isolated browser regression scenario.
 
@@ -35,7 +35,7 @@ Do not edit generated distribution files. Run `npm run build:card` and commit bo
 
 `npm test` checks schedule round trips, overlaps and transition limits, timezone lookup, localization and plurals, every minute's 12/24-hour conversion, and identifiers without secure-context APIs.
 
-`npm run test:browser` intercepts a fabricated HTTP origin. It covers header details events, preset persistence, clock preferences, editing focus, invalid drafts, compact English/Russian layouts at 320/430/1280 px, rapid target changes with delayed confirmations, Auto timer command order, Manual cancellation, Resume, timer expiry, and failure rollback. No credentials, network-connected valve, or real HA installation are used.
+`npm run test:browser` intercepts a fabricated HTTP origin. It covers header details events, preset persistence, clock preferences, editing focus, invalid drafts, compact English/Russian/German layouts at 320/430/1280 px, rapid target changes with delayed confirmations, Auto timer command order, Manual cancellation, Resume, timer expiry, and failure rollback. No credentials, network-connected valve, or real HA installation are used.
 
 ## README screenshots
 
